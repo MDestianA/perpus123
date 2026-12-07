@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\Buku;
 use App\Models\Peminjaman;
 use App\Models\Pengembalian;
@@ -49,20 +50,17 @@ class PeminjamanController extends Controller
                 ]);
             }
 
-            // Mengubah tanggal peminjaman menjadi format Carbon.
-            $tanggalPinjam = \Carbon\Carbon::parse($validated['tanggal_pinjam']);
+           $tanggalPinjam = \Carbon\Carbon::parse($validated['tanggal_pinjam']);
 
-            // Menghitung tanggal jatuh tempo, yaitu 7 hari setelah tanggal pinjam.
-            $tanggalJatuhTempo = $tanggalPinjam->copy()->addDays(7);
+$tanggalJatuhTempo = $tanggalPinjam->copy()->addDays(7);
 
-            // Menyimpan pengajuan peminjaman ke database.
-            Peminjaman::create([
-                'user_id' => Auth::id(), // ID anggota yang sedang login.
-                'buku_id' => $buku->id, // ID buku yang dipilih.
-                'tanggal_pinjam' => $tanggalPinjam->toDateString(),
-                'tanggal_jatuh_tempo' => $tanggalJatuhTempo->toDateString(),
-                'status' => 'menunggu', // Menunggu persetujuan admin.
-            ]);
+Peminjaman::create([
+    'user_id' => Auth::id(),
+    'buku_id' => $buku->id,
+    'tanggal_pinjam' => $tanggalPinjam->toDateString(),
+    'tanggal_jatuh_tempo' => $tanggalJatuhTempo->toDateString(),
+    'status' => 'menunggu',
+]);
         });
 
         // Kembali ke halaman peminjaman anggota dengan pesan berhasil.
@@ -116,14 +114,13 @@ class PeminjamanController extends Controller
             // Mengurangi stok buku sebanyak 1.
             $buku->decrement('stok');
 
-            // Menentukan batas pengembalian 7 hari setelah persetujuan.
-            $tanggalJatuhTempo = now()->addDays(7)->toDateString();
+           // Jatuh tempo 7 hari setelah persetujuan.
+$tanggalJatuhTempo = now()->addDays(7)->toDateString();
 
-            // Mengubah status dan tanggal jatuh tempo peminjaman.
-            $peminjaman->update([
-                'status' => 'dipinjam',
-                'tanggal_jatuh_tempo' => $tanggalJatuhTempo,
-            ]);
+$peminjaman->update([
+    'status' => 'dipinjam',
+    'tanggal_jatuh_tempo' => $tanggalJatuhTempo,
+]);
         });
 
         // Kembali ke halaman admin dengan pesan berhasil.
@@ -156,7 +153,9 @@ class PeminjamanController extends Controller
     }
 
 
- 
+
+
+
     public function prosesPengembalian(Peminjaman $peminjaman)
     {
         // Menggunakan transaksi agar semua perubahan berhasil bersama.
@@ -180,26 +179,48 @@ class PeminjamanController extends Controller
                 $peminjaman->id
             )->exists();
 
-            // Mencegah satu peminjaman memiliki pengembalian ganda.
             if ($sudahDikembalikan) {
                 throw ValidationException::withMessages([
                     'pengembalian' => 'Pengembalian buku ini sudah tercatat.',
                 ]);
             }
 
+          // Mengambil tanggal jatuh tempo.
+$tanggalJatuhTempo = \Carbon\Carbon::parse(
+    $peminjaman->tanggal_jatuh_tempo
+)->startOfDay();
+
+// Mengambil tanggal pengembalian aktual.
+$tanggalPengembalian = now()->startOfDay();
+
+// Menghitung keterlambatan dalam hari.
+$hariTerlambat = 0;
+
+if ($tanggalPengembalian->greaterThan($tanggalJatuhTempo)) {
+    $hariTerlambat = (int) $tanggalJatuhTempo
+        ->diffInDays($tanggalPengembalian);
+}
+
+// Denda Rp1.000 per hari.
+$dendaPerHari = 1000;
+
+// Menghitung total denda.
+$totalDenda = $hariTerlambat * $dendaPerHari;
+
+
             // Mengambil data buku yang akan dikembalikan.
             $buku = Buku::whereKey($peminjaman->buku_id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Menyimpan riwayat pengembalian ke tabel pengembalian.
+            // Menyimpan riwayat pengembalian dan dendanya.
             Pengembalian::create([
                 'peminjaman_id' => $peminjaman->id,
-                'tanggal_kembali' => now()->toDateString(),
-                'denda' => 0,
+                'tanggal_kembali' => $tanggalPengembalian,
+                'denda' => $totalDenda,
             ]);
 
-            // Menambahkan stok buku sebanyak 1 karena buku sudah kembali.
+            // Menambahkan stok buku sebanyak 1.
             $buku->increment('stok');
 
             // Mengubah status peminjaman menjadi selesai.
@@ -215,7 +236,9 @@ class PeminjamanController extends Controller
     }
 
 
-   
+
+
+
 
     // Menampilkan form tambah peminjaman.
     public function create()

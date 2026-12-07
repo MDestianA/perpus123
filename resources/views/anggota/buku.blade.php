@@ -315,7 +315,7 @@
 </body>
 
 </html>
-```
+
 {{-- ```blade
 <div class="w-full mx-auto p-6 bg-gray-100 rounded-xl shadow-lg">
 
