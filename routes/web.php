@@ -11,7 +11,11 @@ use Illuminate\Support\Facades\Route;
 
 
 use App\Models\Buku;
-
+Route::get('/health', function () {
+    return response()->json([
+        'status' => 'ok'
+    ]);
+});
 Route::get('/', function () {
     $buku = Buku::latest()->get();
 
