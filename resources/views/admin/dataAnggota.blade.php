@@ -105,6 +105,14 @@
                     Data Buku
                 </a>
 
+                <!-- Kategori aktif -->
+                <a href="{{ route('kategori.index') }}"
+                   class="flex items-center gap-3 px-4 py-3 rounded-lg
+                    text-gray-600 hover:bg-blue-50 hover:text-blue-600 mb-2">
+                    <i class="fa-solid fa-tags w-5"></i>
+                    Data Kategori
+                </a>
+
 
                 <!-- Anggota -->
                 <a href="{{ route('anggota.index') }}"

@@ -431,12 +431,12 @@
                         <i class="fa-brands fa-facebook"></i>
                     </a>
 
-                    <a href="#" class="hover:text-pink-500 transition">
+                    <a href="https://www.instagram.com/mdestian_" class="hover:text-pink-500 transition">
                         <i class="fa-brands fa-instagram"></i>
                     </a>
 
-                    <a href="#" class="hover:text-sky-400 transition">
-                        <i class="fa-brands fa-x-twitter"></i>
+                    <a href="https://github.com/MdestianA" class="hover:text-sky-400 transition">
+                        <i class="fa-brands fa-github"></i>
                     </a>
 
                     <a href="#" class="hover:text-red-500 transition">

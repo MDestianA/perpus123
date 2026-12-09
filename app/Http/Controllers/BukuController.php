@@ -34,15 +34,19 @@ class BukuController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
-    {
-        return view('admin.bookCreate');
-    }
+
+public function create()
+{
+    $kategori = Kategori::all();
+
+    return view('admin.bookCreate', compact('kategori'));
+}
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'judul' => 'required|string|max:255',
+            'kategori_id' => 'required|exists:kategori,id',
             'penulis' => 'required|string|max:255',
             'penerbit' => 'required|string|max:255',
             'tahun_terbit' => 'required|integer',
@@ -58,8 +62,8 @@ class BukuController extends Controller
 
         Buku::create($validated);
 
-        return redirect()->back()
-            ->with('success', 'Buku berhasil ditambahkan!');
+       return redirect()->route('buku.index')
+    ->with('success', 'Buku berhasil ditambahkan!');
     }
 
     public function show(Buku $buku)

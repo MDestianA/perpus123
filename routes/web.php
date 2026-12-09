@@ -8,6 +8,7 @@ use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\PengembalianController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\KategoriController;
 
 
 use App\Models\Buku;
@@ -35,6 +36,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/anggota/peminjaman', [PeminjamanController::class, 'indexAnggota'])
         ->name('anggota.peminjaman');
+         // CRUD Kategori
+    Route::resource('kategori', KategoriController::class);
+    // CRUD Buku
+    Route::resource('buku', BukuController::class);
+
 
   // Profil Anggota
 Route::get('/anggota/profil', [AController::class, 'profil'])
@@ -50,8 +56,6 @@ Route::put('/anggota/password', [AController::class, 'updatePassword'])
     Route::get('/anggota/buku', [AController::class, 'buku'])
         ->name('anggota.buku');
 
-    // CRUD Buku
-    Route::resource('buku', BukuController::class);
 
     // CRUD Anggota
     Route::resource('anggota', AnggotaController::class)
@@ -63,6 +67,7 @@ Route::put('/anggota/password', [AController::class, 'updatePassword'])
     // CRUD Pengembalian
     Route::resource('pengembalian', PengembalianController::class);
 
+   
     // Profil
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
